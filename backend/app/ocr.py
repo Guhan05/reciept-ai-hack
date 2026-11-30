@@ -1,19 +1,16 @@
 # app/ocr.py
 import os
+import shutil
 from io import BytesIO
 from PIL import Image, ImageOps
-import pytesseract 
+import pytesseract
 import re
 import json
 
-# ==============================================================================
-# VVVV ADD THIS LINE VVVV
-# This tells our Python code where the Tesseract program is located.
-# IMPORTANT: Verify this path is correct for your installation.
-# It is usually in "C:\Program Files\Tesseract-OCR\tesseract.exe".
-# ==============================================================================
-pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-# ==============================================================================
+# Use an explicit override when Tesseract is not available on PATH.
+tesseract_cmd = os.getenv("TESSERACT_CMD") or shutil.which("tesseract")
+if tesseract_cmd:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
 USE_GOOGLE = os.getenv("USE_GOOGLE_VISION", "false").lower() == "true"
 
