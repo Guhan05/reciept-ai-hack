@@ -5,7 +5,9 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException, Header, Depends
 from passlib.context import CryptContext
 
-JWT_SECRET = os.getenv("JWT_SECRET", "devsecret123")
+JWT_SECRET = os.getenv("JWT_SECRET")
+if not JWT_SECRET or JWT_SECRET == "replace_with_a_strong_secret":
+    raise RuntimeError("Set a unique JWT_SECRET in backend/.env before starting the API.")
 JWT_ALG = "HS256"
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -29,7 +31,7 @@ def verify_token(authorization: str = Header(None)):
         raise HTTPException(status_code=401, detail="Missing Authorization header")
     
     parts = authorization.split()
-    if parts[0].lower() != "bearer" or len(parts) != 2:
+    if len(parts) != 2 or parts[0].lower() != "bearer":
         raise HTTPException(status_code=401, detail="Invalid Authorization header format")
     
     token = parts[1]
